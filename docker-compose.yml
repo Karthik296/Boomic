@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: boomic
+      POSTGRES_PASSWORD: boomic_secure_password
+      POSTGRES_DB: boomic
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  boomic:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      DB_DRIVER: postgres
+      DATABASE_URL: postgres://boomic:boomic_secure_password@postgres:5432/boomic
+      JWT_SECRET: change-this-in-production-to-a-random-64-char-secret
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
